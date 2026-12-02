@@ -1,0 +1,14 @@
+[
+  {
+    "student_id": "S1001",
+    "course_id": "CS428",
+    "score": 99.0,
+    "finalized": false
+  },
+  {
+    "student_id": "S1002",
+    "course_id": "CS428",
+    "score": 85,
+    "finalized": false
+  }
+]

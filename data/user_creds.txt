@@ -1,0 +1,23 @@
+Role: Student
+User: student1 
+Pass: Student123!
+
+Role: Professor 
+User: prof1
+Pass: Professor123!
+
+Role: Teaching Assistant
+User: ta1 
+Pass: Assistant123!
+
+Role: Registrar
+User: registrar1
+Pass: Registrar123!
+
+Role: System Administrator
+User: admin1
+Pass: Admin123!
+
+Role: Department Head 
+User: head1
+Pass: Head123!

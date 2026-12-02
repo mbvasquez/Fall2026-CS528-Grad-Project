@@ -1,0 +1,12 @@
+[
+  {
+    "course_id": "CS428",
+    "name": "Computer Security",
+    "department": "CS"
+  },
+  {
+    "course_id": "CS330",
+    "name": "Full Stack Development",
+    "department": "CS"
+  }
+]

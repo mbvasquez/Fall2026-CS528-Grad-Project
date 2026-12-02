@@ -1,0 +1,82 @@
+[
+  {
+    "username": "student1",
+    "password_hash": "a5f60ac0e04ada09b0687919c2bf9e8bbab90507cfc2e557d2264ece123fa932",
+    "salt": "44ffdb2e4c47e108b569fd9b0d2949b1",
+    "roles": [
+      "Student"
+    ],
+    "student_id": "S1001",
+    "teaching_courses": [],
+    "department": null,
+    "active": true
+  },
+  {
+    "username": "prof1",
+    "password_hash": "fa8008cc95cd87e522d585478b94438b4147b4bef35917dcc535fea9235e3463",
+    "salt": "cb773d3713b99d35598ff5b8d0c3e650",
+    "roles": [
+      "Professor"
+    ],
+    "student_id": null,
+    "teaching_courses": [
+      "CS428",
+      "CS330"
+    ],
+    "department": "CS",
+    "active": true
+  },
+  {
+    "username": "ta1",
+    "password_hash": "8bd4b1f34cbf0b1456f57970afa1b2637f22ed39409ac5d1bf36882ba292f18b",
+    "salt": "3fd99cbbd1701a20fcaf91bad567b5dd",
+    "roles": [
+      "Teaching Assistant"
+    ],
+    "student_id": null,
+    "teaching_courses": [
+      "CS428"
+    ],
+    "department": "CS",
+    "active": true
+  },
+  {
+    "username": "registrar1",
+    "password_hash": "3fde0ae82d22e136376a3a4d1fb7cccb613ec3dd899030ed635fa3a2204a47f2",
+    "salt": "e28d9b177b4004f4964dafc185f95f81",
+    "roles": [
+      "Registrar"
+    ],
+    "student_id": null,
+    "teaching_courses": [],
+    "department": null,
+    "active": true
+  },
+  {
+    "username": "admin1",
+    "password_hash": "1ca2a3f014107062983eedc550c731e23dd21c07a38aea78390f4a02af8558c3",
+    "salt": "72b414e294a5db40840626d0de9bb02d",
+    "roles": [
+      "System Administrator"
+    ],
+    "student_id": null,
+    "teaching_courses": [],
+    "department": null,
+    "active": true
+  },
+  {
+    "username": "head1",
+    "password_hash": "00c3912a5bf3c1b36f043ec1c48f0585bb6d71de5a90c92db64192f5844c2ca5",
+    "salt": "a4c5ac88712ac68e0c146663ba146cbc",
+    "roles": [
+      "Department Head"
+    ],
+    "student_id": null,
+    "teaching_courses": [
+      "CS428",
+      "CS330"
+    ],
+    "department": "CS",
+    "active": true
+  }
+]
