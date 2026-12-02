@@ -1,0 +1,49 @@
+{
+  "Student": [
+    "edit_profile",
+    "view_courses",
+    "view_grades",
+    "view_profile"
+  ],
+  "Teaching Assistant": [
+    "edit_profile",
+    "enter_grades",
+    "view_courses",
+    "view_enrollments",
+    "view_grades",
+    "view_profile"
+  ],
+  "Professor": [
+    "create_courses",
+    "edit_profile",
+    "enter_grades",
+    "modify_grades",
+    "view_courses",
+    "view_enrollments",
+    "view_grades",
+    "view_profile"
+  ],
+  "Registrar": [
+    "edit_profile",
+    "manage_enrollments",
+    "view_courses",
+    "view_enrollments",
+    "view_faculty",
+    "view_profile"
+  ],
+  "Department Head": [
+    "create_courses",
+    "edit_profile",
+    "view_courses",
+    "view_enrollments",
+    "view_faculty",
+    "view_profile"
+  ],
+  "System Administrator": [
+    "assign_roles",
+    "edit_profile",
+    "manage_role_permissions",
+    "manage_users",
+    "view_profile"
+  ]
+}
