@@ -5,6 +5,7 @@ from rbac import check_access
 from roles import (get_role, effective_permissions, inherited_permissions,
                    load_role_overrides, save_role_permissions)
 from audit import log_event
+from authentication import hash_password
 
 class UniversitySystem:
     def __init__(self, data_dir="data", audit_path="audit.log"):
@@ -45,6 +46,43 @@ class UniversitySystem:
         self._require(actor, Permission.MANAGE_USERS, "list_users")
         return [{"username": u["username"], "roles": sorted(u.get("roles", [])),
                  "active": u.get("active", True)} for u in self.users]
+
+    def add_user(self, actor, username, password, role_name, student_id=None,
+                 teaching_courses=None, department=None):
+        self._require(actor, Permission.MANAGE_USERS, "add_user",
+                      f"target={username}; role={role_name}")
+        self._require(actor, Permission.ASSIGN_ROLES, "assign_role",
+                      f"target={username}; role={role_name}")
+        get_role(role_name)
+        if not username or not password:
+            raise ValueError("Username and password are required.")
+        if any(u["username"] == username for u in self.users):
+            raise ValueError("Username already exists.")
+        if role_name == "Student" and not student_id:
+            raise ValueError("Student ID is required for the Student role.")
+        if student_id and any(u.get("student_id") == student_id for u in self.users):
+            raise ValueError("Student ID already exists.")
+        teaching_courses = set(teaching_courses or [])
+        if not teaching_courses <= {c["course_id"] for c in self.courses}:
+            raise ValueError("Unknown course.")
+        password_hash, salt = hash_password(password)
+        self.users.append({"username": username, "password_hash": password_hash,
+                           "salt": salt, "roles": [role_name],
+                           "student_id": student_id or None,
+                           "teaching_courses": sorted(teaching_courses),
+                           "department": department or None, "active": True})
+        self._save("users.json", self.users)
+        self._record(actor, "add_user_completed", True, f"{username}:{role_name}")
+
+    def remove_user(self, actor, username):
+        self._require(actor, Permission.MANAGE_USERS, "remove_user",
+                      f"target={username}")
+        target = self._find_user(username)
+        if username == actor.username:
+            raise PermissionError("You cannot remove your own account.")
+        self.users.remove(target)
+        self._save("users.json", self.users)
+        self._record(actor, "remove_user_completed", True, username)
 
     def assign_role(self, actor, username, role_name):
         self._require(actor, Permission.ASSIGN_ROLES, "assign_role",
@@ -126,6 +164,31 @@ class UniversitySystem:
         if not allowed:
             raise PermissionError("You may not view courses.")
         return self.courses
+
+    def add_course(self, user, course_id, name, department):
+        self._require(user, Permission.MANAGE_COURSES, "add_course", course_id)
+        if not course_id or not name or not department:
+            raise ValueError("Course ID, name, and department are required.")
+        if any(c["course_id"] == course_id for c in self.courses):
+            raise ValueError("Course already exists.")
+        self.courses.append({"course_id": course_id, "name": name,
+                             "department": department})
+        self._save("courses.json", self.courses)
+        self._record(user, "add_course_completed", True, course_id)
+
+    def remove_course(self, user, course_id):
+        self._require(user, Permission.MANAGE_COURSES, "remove_course", course_id)
+        if not any(c["course_id"] == course_id for c in self.courses):
+            raise ValueError("Unknown course.")
+        if any(r["course_id"] == course_id for r in self.enrollments + self.grades):
+            raise ValueError("Cannot remove a course with enrollments or grades.")
+        for record in self.users:
+            if course_id in record.get("teaching_courses", []):
+                record["teaching_courses"].remove(course_id)
+        self.courses = [c for c in self.courses if c["course_id"] != course_id]
+        self._save("users.json", self.users)
+        self._save("courses.json", self.courses)
+        self._record(user, "remove_course_completed", True, course_id)
 
     def view_grades(self, user, student_id):
         if not check_access(user, Permission.VIEW_GRADES):
