@@ -1,71 +1,108 @@
 from pathlib import Path
 from authentication import authenticate, load_users
 from university import UniversitySystem
-from rbac import check_access
+from roles import ROLE_DEFINITIONS
+from permissions import Permission
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent
+
+def admin_menu(user, system):
+    while True:
+        print("\n=== ADMINISTRATOR MANAGEMENT ===")
+        print("1. List users and roles")
+        print("2. Assign role")
+        print("3. Remove role")
+        print("4. View role permissions")
+        print("5. Grant permission to role")
+        print("6. Revoke permission from role")
+        print("7. Return")
+        choice = input("Select: ").strip()
+        try:
+            if choice == "1":
+                for item in system.list_users(user):
+                    print(f"{item['username']}: {', '.join(item['roles']) or '(none)'}")
+            elif choice in {"2", "3"}:
+                username = input("Target username: ").strip()
+                print("Roles:", ", ".join(ROLE_DEFINITIONS))
+                role = input("Role name: ").strip()
+                if choice == "2":
+                    system.assign_role(user, username, role)
+                    print("Role assigned.")
+                else:
+                    system.remove_role(user, username, role)
+                    print("Role removed.")
+            elif choice == "4":
+                role = input("Role name: ").strip()
+                details = system.get_role_permission_details(user, role)
+                for kind, values in details.items():
+                    print(f"\n{kind.title()} permissions:")
+                    for value in values:
+                        print(" -", value)
+            elif choice in {"5", "6"}:
+                role = input("Role name: ").strip()
+                print("Permissions:")
+                for p in Permission:
+                    print(" -", p.value)
+                permission = input("Permission value: ").strip()
+                system.set_role_permission(user, role, permission, grant=(choice == "5"))
+                print("Permission updated and saved.")
+            elif choice == "7":
+                return
+            else:
+                print("Invalid selection.")
+        except (PermissionError, ValueError) as exc:
+            print("Request rejected:", exc)
 
 def main():
-    users = load_users(BASE_DIR / "data" / "users.json")
-    university = UniversitySystem(
-        data_dir=BASE_DIR / "data",
-        audit_path=BASE_DIR / "audit.log",
-    )
-
-    print("=" * 30)
-    print("University RBAC Demonstration")
-    print("=" * 30 + "\n")
+    users = load_users(BASE / "data" / "users.json")
+    system = UniversitySystem(BASE / "data", BASE / "audit.log")
+    print("=== University RBAC ===")
     username = input("Username: ").strip()
     password = input("Password: ")
-
     user = authenticate(username, password, users)
     if user is None:
         print("Login failed.")
         return
-
-    print(f"\nWelcome, {user.username}")
-    print("Roles:", ", ".join(sorted(user.roles)))
-
+    print("Welcome", user.username, "| Roles:", ", ".join(sorted(user.roles)))
     while True:
         print("\n1. View courses")
-        print("2. View grades for a student")
-        print("3. Enter a grade")
-        print("4. Modify a grade")
-        print("5. Manage enrollment (registrar)")
-        print("6. Exit")
+        print("2. View grades")
+        print("3. Enter grade")
+        print("4. Modify grade")
+        print("5. Manage enrollment")
+        if "System Administrator" in user.roles:
+            print("6. Manage users, roles, and permissions")
+        print("0. Exit")
         choice = input("Select: ").strip()
-
         try:
             if choice == "1":
-                for course in university.view_courses(user):
-                    print(course)
+                print(system.view_courses(user))
             elif choice == "2":
-                student_id = input("Student ID: ").strip()
-                print(university.view_grades(user, student_id))
+                print(system.view_grades(user, input("Student ID: ").strip()))
             elif choice == "3":
-                student_id = input("Student ID: ").strip()
-                course_id = input("Course ID: ").strip()
-                score = float(input("Score (0-100): "))
-                university.enter_grade(user, student_id, course_id, score)
+                sid = input("Student ID: ").strip()
+                cid = input("Course ID: ").strip()
+                system.enter_grade(user, sid, cid, float(input("Score: ")))
                 print("Grade entered.")
             elif choice == "4":
-                student_id = input("Student ID: ").strip()
-                course_id = input("Course ID: ").strip()
-                score = float(input("New score (0-100): "))
-                university.modify_grade(user, student_id, course_id, score)
-                print("Grade modified.")
+                sid = input("Student ID: ").strip()
+                cid = input("Course ID: ").strip()
+                system.modify_grade(user, sid, cid, float(input("New score: ")))
+                print("Grade updated.")
             elif choice == "5":
-                student_id = input("Student ID: ").strip()
-                course_id = input("Course ID: ").strip()
-                action = input("Action (enroll/drop): ").strip().lower()
-                university.manage_enrollment(user, student_id, course_id, action)
+                sid = input("Student ID: ").strip()
+                cid = input("Course ID: ").strip()
+                action = input("enroll/drop: ").strip().lower()
+                system.manage_enrollment(user, sid, cid, action)
                 print("Enrollment updated.")
-            elif choice == "6":
+            elif choice == "6" and "System Administrator" in user.roles:
+                admin_menu(user, system)
+            elif choice == "0":
                 break
             else:
-                print("Unknown option.")
-        except (PermissionError, ValueError) as error:
-            print(f"Request rejected: {error}")
+                print("Invalid selection or insufficient role.")
+        except (PermissionError, ValueError) as exc:
+            print("Request rejected:", exc)
 
 if __name__ == "__main__":
     main()

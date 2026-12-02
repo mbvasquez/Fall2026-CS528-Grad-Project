@@ -13,3 +13,4 @@ class Permission(str, Enum):
     VIEW_FACULTY = "view_faculty"
     MANAGE_USERS = "manage_users"
     ASSIGN_ROLES = "assign_roles"
+    MANAGE_ROLE_PERMISSIONS = "manage_role_permissions"
