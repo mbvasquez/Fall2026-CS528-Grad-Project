@@ -3,7 +3,6 @@ from authentication import authenticate, load_users
 from university import UniversitySystem
 from roles import ROLE_DEFINITIONS
 from permissions import Permission
-from rbac import check_access
 
 BASE = Path(__file__).resolve().parent
 
@@ -97,44 +96,32 @@ def main():
         choice = input("\nSelect an option: ").strip()
         try:
             if choice == "1":
-                if not check_access(user, Permission.VIEW_COURSES):
-                    system._record(user, "view_courses", False, "Missing VIEW_COURSES permission")
-                    raise PermissionError("Missing VIEW_COURSES permission.")
+                system._require(user, Permission.VIEW_COURSES, "view_courses", "Missing VIEW_COURSES permission")
                 print(system.view_courses(user))
             elif choice == "2":
-                if not check_access(user, Permission.VIEW_GRADES):
-                    system._record(user, "view_grades", False, "Missing VIEW_GRADES permission")
-                    raise PermissionError("Missing VIEW_GRADES permission.")
+                system._require(user, Permission.VIEW_GRADES, "view_grades", "Missing VIEW_GRADES permission")
                 print(system.view_grades(user, input("Student ID: ").strip()))
             elif choice == "3":
-                if not check_access(user, Permission.ENTER_GRADES):
-                    system._record(user, "enter_grade", False, "Missing ENTER_GRADES permission")
-                    raise PermissionError("Missing ENTER_GRADES permission.")
+                system._require(user, Permission.ENTER_GRADES, "enter_grades", "Missing ENTER_GRADES permission")
                 sid = input("Student ID: ").strip()
                 cid = input("Course ID: ").strip()
                 system.enter_grade(user, sid, cid, float(input("Score: ")))
                 print("Grade entered.")
             elif choice == "4":
-                if not check_access(user, Permission.MODIFY_GRADES):
-                    system._record(user, "modify_grade", False, "Missing MODIFY_GRADES permission")
-                    raise PermissionError("Missing MODIFY_GRADES permission.")
+                system._require(user, Permission.MODIFY_GRADES, "modify_grade", "Missing MODIFY_GRADES permission")
                 sid = input("Student ID: ").strip()
                 cid = input("Course ID: ").strip()
                 system.modify_grade(user, sid, cid, float(input("New score: ")))
                 print("Grade updated.")
             elif choice == "5":
-                if not check_access(user, Permission.MANAGE_ENROLLMENTS):
-                    system._record(user, "manage_enrollment", False, "Missing MANAGE_ENROLLMENTS permission")
-                    raise PermissionError("Missing MANAGE_ENROLLMENTS permission.")
+                system._require(user, Permission.MANAGE_ENROLLMENTS, "manage_enrollment", "Missing MANAGE_ENROLLMENT permission")
                 sid = input("Student ID: ").strip()
                 cid = input("Course ID: ").strip()
                 action = input("enroll/drop: ").strip().lower()
                 system.manage_enrollment(user, sid, cid, action)
                 print("Enrollment updated.")
             elif choice == "6":
-                if not check_access(user, Permission.MANAGE_COURSES):
-                    system._record(user, "manage_course", False, "Missing MANAGE_COURSES permission")
-                    raise PermissionError("Missing MANAGE_COURSES permission.")
+                system._require(user, Permission.MANAGE_COURSES, "manage_courses", "Missing MANAGE_COURSES permission")
                 cid = input("Course ID: ").strip()
                 action = input("add/remove: ").strip().lower()
                 if action == "add":

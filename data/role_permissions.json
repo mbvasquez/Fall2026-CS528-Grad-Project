@@ -25,6 +25,7 @@
   ],
   "Registrar": [
     "edit_profile",
+    "manage_courses",
     "manage_enrollments",
     "view_courses",
     "view_enrollments",
