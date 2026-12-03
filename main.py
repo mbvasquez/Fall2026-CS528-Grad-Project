@@ -90,8 +90,9 @@ def main():
         print("4. Modify grade")
         print("5. Manage enrollment")
         print("6. Manage courses")
+        print("7. View faculty")
         if "System Administrator" in user.roles:
-            print("7. Manage users, roles, and permissions")
+            print("8. Manage users, roles, and permissions")
         print("0. Exit")
         choice = input("\nSelect an option: ").strip()
         try:
@@ -134,7 +135,10 @@ def main():
                     print("Course removed.")
                 else:
                     print("Invalid selection.")
-            elif choice == "7" and "System Administrator" in user.roles:
+            elif choice == "7":
+                system._require(user, Permission.VIEW_FACULTY, "view_faculty", "Missing VIEW_FACULTY permission")
+                system.view_faculty(user)
+            elif choice == "8" and "System Administrator" in user.roles:
                 admin_menu(user, system)
             elif choice == "0":
                 break

@@ -177,6 +177,14 @@ class UniversitySystem:
 
         return self.courses
 
+    def view_faculty(self, user):
+        allowed = check_access(user, Permission.VIEW_FACULTY)
+        self._record(user, "view_faculty", allowed)
+        print()
+        for record in self.users:
+            if "Student" not in record["roles"]:
+                print(f"{record['username']}: {', '.join(record['roles']) or '(none)'}")
+
     def add_course(self, user, course_id, name, department):
         if not course_id or not name or not department:
             raise ValueError("Course ID, name, and department are required.")
