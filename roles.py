@@ -10,24 +10,30 @@ class Role:
     inherits: set[str] = field(default_factory=set)
 
 ROLE_DEFINITIONS = {
-    "Student": Role("Student", {Permission.VIEW_PROFILE, Permission.EDIT_PROFILE,
-        Permission.VIEW_GRADES, Permission.VIEW_COURSES}),
-    "Teaching Assistant": Role("Teaching Assistant", {Permission.VIEW_PROFILE,
-        Permission.EDIT_PROFILE, Permission.VIEW_GRADES, Permission.VIEW_COURSES,
-        Permission.VIEW_ENROLLMENTS, Permission.ENTER_GRADES}),
-    "Professor": Role("Professor", {Permission.VIEW_PROFILE, Permission.EDIT_PROFILE,
-        Permission.VIEW_GRADES, Permission.VIEW_COURSES, Permission.VIEW_ENROLLMENTS,
-        Permission.ENTER_GRADES, Permission.MODIFY_GRADES, Permission.CREATE_COURSES},
+    "Student": Role("Student", {
+        Permission.VIEW_GRADES, 
+        Permission.VIEW_COURSES}),
+    "Teaching Assistant": Role("Teaching Assistant", { 
+        Permission.VIEW_GRADES, 
+        Permission.VIEW_COURSES,
+        Permission.ENTER_GRADES}),
+    "Professor": Role("Professor", {
+        Permission.VIEW_GRADES, 
+        Permission.VIEW_COURSES, 
+        Permission.ENTER_GRADES, 
+        Permission.MODIFY_GRADES}, 
         {"Teaching Assistant"}),
-    "Registrar": Role("Registrar", {Permission.VIEW_PROFILE, Permission.EDIT_PROFILE,
-        Permission.VIEW_COURSES, Permission.VIEW_ENROLLMENTS,
-        Permission.MANAGE_ENROLLMENTS, Permission.VIEW_FACULTY,
+    "Registrar": Role("Registrar", {
+        Permission.VIEW_COURSES, 
+        Permission.VIEW_FACULTY,
         Permission.MANAGE_COURSES}),
-    "Department Head": Role("Department Head", {Permission.VIEW_PROFILE,
-        Permission.EDIT_PROFILE, Permission.VIEW_COURSES, Permission.VIEW_ENROLLMENTS,
-        Permission.VIEW_FACULTY, Permission.CREATE_COURSES}, {"Professor"}),
-    "System Administrator": Role("System Administrator", {Permission.VIEW_PROFILE,
-        Permission.EDIT_PROFILE, Permission.MANAGE_USERS, Permission.ASSIGN_ROLES,
+    "Department Head": Role("Department Head", {
+        Permission.VIEW_COURSES, 
+        Permission.VIEW_FACULTY}, 
+        {"Professor"}),
+    "System Administrator": Role("System Administrator", {
+        Permission.MANAGE_USERS, 
+        Permission.ASSIGN_ROLES,
         Permission.MANAGE_ROLE_PERMISSIONS}),
 }
 
