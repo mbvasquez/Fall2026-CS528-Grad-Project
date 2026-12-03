@@ -31,9 +31,8 @@ class UniversitySystem:
                   "GRANTED" if allowed else "DENIED", details, self.audit_path)
 
     def _require(self, actor, permission, action, details=""):
-        allowed = check_access(actor, permission)
-        self._record(actor, action, allowed, details)
-        if not allowed:
+        if not check_access(actor, permission):
+            self._record(actor, action, False, details)
             raise PermissionError(f"Missing permission: {permission.value}")
 
     def _find_user(self, username):
@@ -44,6 +43,7 @@ class UniversitySystem:
 
     def list_users(self, actor):
         self._require(actor, Permission.MANAGE_USERS, "list_users")
+        self._record(actor, "list_users", True)
         return [{"username": u["username"], "roles": sorted(u.get("roles", [])),
                  "active": u.get("active", True)} for u in self.users]
 
@@ -79,6 +79,7 @@ class UniversitySystem:
                       f"target={username}")
         target = self._find_user(username)
         if username == actor.username:
+            self._record(actor, "remove_user", False, "own account")
             raise PermissionError("You cannot remove your own account.")
         self.users.remove(target)
         self._save("users.json", self.users)
@@ -90,12 +91,15 @@ class UniversitySystem:
         get_role(role_name)
         target = self._find_user(username)
         if username == actor.username:
+            self._record(actor, "assign_role", False, "own role assignments")
             raise PermissionError("You cannot change your own role assignments.")
         roles = set(target.get("roles", []))
         if role_name in roles:
             raise ValueError("User already has that role.")
         if ((role_name == "Registrar" and "Student" in roles) or
             (role_name == "Student" and "Registrar" in roles)):
+            self._record(actor, "assign_role", False,
+                         f"{username}:{role_name}; mutually exclusive roles")
             raise PermissionError("Student and Registrar roles are mutually exclusive.")
         roles.add(role_name)
         target["roles"] = sorted(roles)
@@ -108,6 +112,7 @@ class UniversitySystem:
         get_role(role_name)
         target = self._find_user(username)
         if username == actor.username:
+            self._record(actor, "remove_role", False, "own role assignments")
             raise PermissionError("You cannot change your own role assignments.")
         roles = set(target.get("roles", []))
         if role_name not in roles:
@@ -116,6 +121,8 @@ class UniversitySystem:
             count = sum(1 for u in self.users if u.get("active", True)
                         and "System Administrator" in u.get("roles", []))
             if count <= 1:
+                self._record(actor, "remove_role", False,
+                             f"{username}:{role_name}; last active administrator")
                 raise PermissionError("Cannot remove the last active administrator.")
         roles.remove(role_name)
         target["roles"] = sorted(roles)
@@ -126,6 +133,7 @@ class UniversitySystem:
         self._require(actor, Permission.MANAGE_ROLE_PERMISSIONS,
                       "view_role_permissions", role_name)
         role = get_role(role_name)
+        self._record(actor, "view_role_permissions", True, role_name)
         return {
             "direct": sorted(p.value for p in role.permissions),
             "inherited": sorted(p.value for p in inherited_permissions(role_name)),
@@ -138,11 +146,16 @@ class UniversitySystem:
                       f"{role_name}:{permission_name}")
         role = get_role(role_name)
         permission = Permission(permission_name)
+        action = "grant_permission" if grant else "revoke_permission"
         if role_name == "System Administrator":
+            self._record(actor, action, False,
+                         f"{role_name}:{permission_name}; protected role")
             raise PermissionError("System Administrator role is protected.")
         protected = {Permission.MANAGE_USERS, Permission.ASSIGN_ROLES,
                      Permission.MANAGE_ROLE_PERMISSIONS}
         if grant and permission in protected:
+            self._record(actor, action, False,
+                         f"{role_name}:{permission_name}; protected permission")
             raise PermissionError("Administrative permissions cannot be delegated.")
         if not grant and permission in inherited_permissions(role_name) and permission not in role.permissions:
             raise ValueError("Permission is inherited; remove it from the parent role.")
@@ -199,6 +212,7 @@ class UniversitySystem:
                 self._record(user, "view_grades", False, "not assigned to course")
                 raise PermissionError("No assigned course contains this student's grade.")
         elif "Student" not in user.roles and "Registrar" not in user.roles:
+            self._record(user, "view_grades", False, "role cannot view grades")
             raise PermissionError("This role cannot view student grades.")
         result = [g for g in self.grades if g["student_id"] == student_id]
         self._record(user, "view_grades", True, student_id)
@@ -206,6 +220,7 @@ class UniversitySystem:
 
     def enter_grade(self, user, student_id, course_id, score):
         if course_id not in user.teaching_courses:
+            self._record(user, "enter_grade", False, f"not assigned to {course_id}")
             raise PermissionError("You are not assigned to this course.")
         if not 0 <= score <= 100:
             raise ValueError("Grade must be between 0 and 100.")
@@ -221,6 +236,7 @@ class UniversitySystem:
 
     def modify_grade(self, user, student_id, course_id, score):
         if course_id not in user.teaching_courses:
+            self._record(user, "modify_grade", False, f"not assigned to {course_id}")
             raise PermissionError("You are not assigned to this course.")
         if not 0 <= score <= 100:
             raise ValueError("Grade must be between 0 and 100.")
