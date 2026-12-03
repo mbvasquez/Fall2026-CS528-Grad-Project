@@ -16,10 +16,13 @@ def admin_menu(user, system):
         print("4. View role permissions")
         print("5. Grant permission to role")
         print("6. Revoke permission from role")
-        print("7. Return")
+        print("7. Add user")
+        print("8. Remove user")
+        print("9. Return")
         choice = input("\nSelect an option: ").strip()
         try:
-            print()
+            if choice != "9":
+                print()
             if choice == "1":
                 for item in system.list_users(user):
                     print(f"{item['username']}: {', '.join(item['roles']) or '(none)'}")
@@ -49,6 +52,21 @@ def admin_menu(user, system):
                 system.set_role_permission(user, role, permission, grant=(choice == "5"))
                 print("Permission updated and saved.")
             elif choice == "7":
+                username = input("New username: ").strip()
+                password = input("Password: ")
+                print("Roles:", ", ".join(ROLE_DEFINITIONS))
+                role = input("Role name: ").strip()
+                student_id = input("Student ID (blank if none): ").strip()
+                courses = input("Teaching course IDs, comma-separated (blank if none): ")
+                teaching_courses = [c.strip() for c in courses.split(",") if c.strip()]
+                department = input("Department (blank if none): ").strip()
+                system.add_user(user, username, password, role, student_id,
+                                teaching_courses, department)
+                print("User added.")
+            elif choice == "8":
+                system.remove_user(user, input("Target username: ").strip())
+                print("User removed.")
+            elif choice == "9":
                 return
             else:
                 print("Invalid selection.")
@@ -72,8 +90,9 @@ def main():
         print("3. Enter grade")
         print("4. Modify grade")
         print("5. Manage enrollment")
+        print("6. Manage courses")
         if "System Administrator" in user.roles:
-            print("6. Manage users, roles, and permissions")
+            print("7. Manage users, roles, and permissions")
         print("0. Exit")
         choice = input("\nSelect an option: ").strip()
         try:
@@ -112,7 +131,23 @@ def main():
                 action = input("enroll/drop: ").strip().lower()
                 system.manage_enrollment(user, sid, cid, action)
                 print("Enrollment updated.")
-            elif choice == "6" and "System Administrator" in user.roles:
+            elif choice == "6":
+                if not check_access(user, Permission.MANAGE_COURSES):
+                    system._record(user, "manage_course", False, "Missing MANAGE_COURSES permission")
+                    raise PermissionError("Missing MANAGE_COURSES permission.")
+                cid = input("Course ID: ").strip()
+                action = input("add/remove: ").strip().lower()
+                if action == "add":
+                    name = input("Course name: ").strip()
+                    department = input("Department: ").strip()
+                    system.add_course(user, cid, name, department)
+                    print("Course added.")
+                elif action == "remove":
+                    system.remove_course(user, cid)
+                    print("Course removed.")
+                else:
+                    print("Invalid selection.")
+            elif choice == "7" and "System Administrator" in user.roles:
                 admin_menu(user, system)
             elif choice == "0":
                 break

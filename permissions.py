@@ -8,6 +8,7 @@ class Permission(str, Enum):
     MODIFY_GRADES = "modify_grades"
     VIEW_COURSES = "view_courses"
     CREATE_COURSES = "create_courses"
+    MANAGE_COURSES = "manage_courses"
     VIEW_ENROLLMENTS = "view_enrollments"
     MANAGE_ENROLLMENTS = "manage_enrollments"
     VIEW_FACULTY = "view_faculty"
